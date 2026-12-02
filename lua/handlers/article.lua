@@ -90,7 +90,7 @@ local function handle()
         local decoder = require "google_news_decoder"
         local decode_result = decoder.decode_google_news_url(article_url)
         if not decode_result.status then
-            send_error(502, loc,
+            send_error(200, loc,
                 "Could not resolve article link.",
                 "Google News URL decoding failed: " .. (decode_result.message or "unknown error"),
                 { { url = article_url, label = "Open on Google News instead" } }
@@ -107,7 +107,7 @@ local function handle()
     local readable_article, title, extract_err = extract.fetch_and_extract(actual_article_url)
 
     if not readable_article or readable_article == "" then
-        send_error(502, loc,
+        send_error(200, loc,
             "Could not extract article content.",
             extract_err or "The readability service returned no content.",
             {
