@@ -9,19 +9,22 @@ A Lua-based news aggregator running on nginx with lua-nginx-module. It aggregate
 ## Running Locally
 
 ```bash
-# Build and start nginx + the readability sidecar, then open http://localhost:8080/news
-docker compose up --build
+# Pull the published image, start nginx + the readability sidecar, then open http://localhost:8080/news
+docker compose pull
+docker compose up
 
 # Use another host port
-WEB_PORT=3000 docker compose up --build
+WEB_PORT=3000 docker compose up
 
 # Stop
 docker compose down
 ```
 
-`compose.yaml` runs the same image twice, like production: `web` (nginx, the image's default command) and `readability` (`python3 /app/readability_service.py`). `web` reaches the sidecar through `READABILITY_URL=http://readability:5000`. No secrets or env file are needed.
+`compose.yaml` runs `ghcr.io/madeddie/ruby-news:latest` (published from main) twice, like production: `web` (nginx, the image's default command) and `readability` (`python3 /app/readability_service.py`). `web` reaches the sidecar through `READABILITY_URL=http://readability:5000`. No secrets or env file are needed.
 
-A plain `docker run -p 8080:80 ruby-news` starts only nginx, so feeds work but article extraction fails.
+To try local changes with compose, build over that tag first: `docker build -t ghcr.io/madeddie/ruby-news:latest .`, then `docker compose up`. Run `docker compose pull` afterwards to go back to the published image.
+
+A plain `docker run -p 8080:80 ghcr.io/madeddie/ruby-news:latest` starts only nginx, so feeds work but article extraction fails.
 
 No test suite or linter is configured.
 

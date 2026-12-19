@@ -1,14 +1,15 @@
 # Run ruby-news locally:
-#   docker compose up --build
+#   docker compose pull
+#   docker compose up
 # then open http://localhost:8080/news
 #
-# Both services use the image built from this repo's Dockerfile, the same way
-# production runs them: nginx (Lua app) in one container and the Python
-# readability sidecar in another. Set WEB_PORT to use a different host port.
+# Both services run the published image (built from main by the Docker
+# workflow), the same way production runs them: nginx (Lua app) in one
+# container and the Python readability sidecar in another.
+# Set WEB_PORT to use a different host port.
 
 x-app: &app
-  build: .
-  image: ruby-news:local
+  image: ghcr.io/madeddie/ruby-news:latest
   restart: unless-stopped
 
 services:
