@@ -30,6 +30,9 @@ services:
     command: ["python3", "/app/readability_service.py"]
     environment:
       PORT: "5000"
+      # Optional: override the User-Agent the sidecar sends when fetching
+      # articles. Defaults to "ruby-news-readability/<version> (+repo URL)".
+      # READABILITY_USER_AGENT: "ruby-news-readability/1.0 (+https://example.com)"
     expose:
       - "5000"
     healthcheck:

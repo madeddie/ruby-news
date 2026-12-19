@@ -10,7 +10,11 @@ from urllib.error import HTTPError, URLError
 from readability import Document
 
 PORT = int(os.environ.get("PORT", 5000))
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+VERSION = "1.0"
+# Identify the service honestly so site owners can see who is fetching.
+# Set READABILITY_USER_AGENT to override it.
+DEFAULT_UA = f"ruby-news-readability/{VERSION} (+https://github.com/madeddie/ruby-news)"
+UA = os.environ.get("READABILITY_USER_AGENT") or DEFAULT_UA
 
 logging.basicConfig(
     level=logging.INFO,
@@ -95,5 +99,5 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     server = HTTPServer(("0.0.0.0", PORT), Handler)
-    print(f"Readability service listening on :{PORT}", flush=True)
+    print(f"Readability service listening on :{PORT} (User-Agent: {UA})", flush=True)
     server.serve_forever()

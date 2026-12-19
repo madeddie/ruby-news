@@ -48,7 +48,7 @@ nginx (lua-nginx-module)
 
 **Caching:** `ngx.shared.news_cache` (nginx shared dict, 300-second TTL) keyed by source/location/language/section.
 
-**Readability sidecar:** `readability_service.py` — a plain Python HTTP server using `readability-lxml`.
+**Readability sidecar:** `readability_service.py` — a plain Python HTTP server using `readability-lxml`. It fetches articles with an honest User-Agent, `ruby-news-readability/<version> (+https://github.com/madeddie/ruby-news)`; set `READABILITY_USER_AGENT` to override it. Don't swap in a browser User-Agent or browser-mimicking headers to get past a site's bot protection.
 
 **Deployment:** `entrypoint.sh` injects the system DNS resolver IP into `nginx.conf.docker` at container startup, then starts nginx. GitHub Actions builds and pushes the Docker image to `ghcr.io` and deploys to a Porter.dev Kubernetes cluster on pushes to main.
 
