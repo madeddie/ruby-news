@@ -9,12 +9,19 @@ A Lua-based news aggregator running on nginx with lua-nginx-module. It aggregate
 ## Running Locally
 
 ```bash
-# Build Docker image
-docker build -t ruby-news .
+# Build and start nginx + the readability sidecar, then open http://localhost:8080/news
+docker compose up --build
 
-# Run (nginx on port 80, Python readability service on port 5000)
-docker run -p 80:80 -p 5000:5000 ruby-news
+# Use another host port
+WEB_PORT=3000 docker compose up --build
+
+# Stop
+docker compose down
 ```
+
+`compose.yaml` runs the same image twice, like production: `web` (nginx, the image's default command) and `readability` (`python3 /app/readability_service.py`). `web` reaches the sidecar through `READABILITY_URL=http://readability:5000`. No secrets or env file are needed.
+
+A plain `docker run -p 8080:80 ruby-news` starts only nginx, so feeds work but article extraction fails.
 
 No test suite or linter is configured.
 

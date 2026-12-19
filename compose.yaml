@@ -1,0 +1,39 @@
+# Run ruby-news locally:
+#   docker compose up --build
+# then open http://localhost:8080/news
+#
+# Both services use the image built from this repo's Dockerfile, the same way
+# production runs them: nginx (Lua app) in one container and the Python
+# readability sidecar in another. Set WEB_PORT to use a different host port.
+
+x-app: &app
+  build: .
+  image: ruby-news:local
+  restart: unless-stopped
+
+services:
+  web:
+    <<: *app
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    environment:
+      # article_extract.lua reads this; the default (localhost:5000) only works
+      # when both processes share one container.
+      READABILITY_URL: http://readability:5000
+    depends_on:
+      readability:
+        condition: service_healthy
+
+  readability:
+    <<: *app
+    command: ["python3", "/app/readability_service.py"]
+    environment:
+      PORT: "5000"
+    expose:
+      - "5000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
