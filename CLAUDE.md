@@ -20,7 +20,7 @@ WEB_PORT=3000 docker compose up
 docker compose down
 ```
 
-`compose.yaml` runs `ghcr.io/madeddie/ruby-news:latest` (published from main) twice, like production: `web` (nginx, the image's default command) and `readability` (`python3 /app/readability_service.py`). `web` reaches the sidecar through `READABILITY_URL=http://readability:5000`. No secrets or env file are needed.
+`compose.yaml` runs `ghcr.io/madeddie/ruby-news:latest` (published from main) twice, like production: `web` (nginx, the image's default command) and `readability` (`python3 /app/readability_service.py`). `web` reaches the sidecar through `READABILITY_URL=http://readability:5000`. No secrets are needed. `NYT_S_COOKIE` is optional: see the readability sidecar note below.
 
 To try local changes with compose, build over that tag first: `docker build -t ghcr.io/madeddie/ruby-news:latest .`, then `docker compose up`. Run `docker compose pull` afterwards to go back to the published image.
 
@@ -48,7 +48,7 @@ nginx (lua-nginx-module)
 
 **Caching:** `ngx.shared.news_cache` (nginx shared dict, 300-second TTL) keyed by source/location/language/section.
 
-**Readability sidecar:** `readability_service.py` — a plain Python HTTP server using `readability-lxml`.
+**Readability sidecar:** `readability_service.py` — a plain Python HTTP server using `readability-lxml`. For `nytimes.com` URLs it sends the same desktop Chrome headers as kiosque (github.com/madeddie/kiosque), plus `Cookie: NYT-S=<value>` when the `NYT_S_COOKIE` env var is set (copy the NYT-S cookie from a logged-in browser). The cookie is dropped if a redirect leaves nytimes.com and is never logged; startup logs only whether it is set. Other sites get the old short user-agent.
 
 **Deployment:** `entrypoint.sh` injects the system DNS resolver IP into `nginx.conf.docker` at container startup, then starts nginx. GitHub Actions builds and pushes the Docker image to `ghcr.io` and deploys to a Porter.dev Kubernetes cluster on pushes to main.
 
