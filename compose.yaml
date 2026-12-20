@@ -30,6 +30,10 @@ services:
     command: ["python3", "/app/readability_service.py"]
     environment:
       PORT: "5000"
+      # Optional: your own NYT-S cookie, sent only to nytimes.com. Set it in your
+      # shell or a .env file (never commit it); left empty, NYT links get the
+      # browser headers only.
+      NYT_S_COOKIE: ${NYT_S_COOKIE:-}
     expose:
       - "5000"
     healthcheck:
